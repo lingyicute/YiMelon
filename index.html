@@ -844,7 +844,7 @@
           won ? playFinish() : playTone(130, .4, 'sawtooth', .05);
           if (mode === 'race') {
             openModal(won ? '🏁' : '📦', won ? '时间到!' : '暂存区塞满了',
-              won ? '90 秒竞速结束。' : 'Game Over，本局到此为止。',
+              won ? '90 秒竞速结束' : 'Game Over，本局到此为止',
               `<div class="result"><span>共消除水果</span><strong>${snapshot.cleared}</strong></div>${banner}${rows([['最佳纪录', formatBest('race')]])}`,
               [['再来一局', 'filled', () => { closeModal(); mount(newState('race')); }]]);
           } else if (mode === 'endless' && won) {
@@ -856,12 +856,12 @@
               [['进入下一关', 'filled', closeModal]]);
           } else if (mode === 'endless') {
             const passed = snapshot.level - 1;
-            openModal('📦', 'Game Over', `暂存区塞满了，止步第 ${snapshot.level} 关。`,
+            openModal('📦', 'Game Over', `暂存区塞满了，止步第 ${snapshot.level} 关`,
               `<div class="result"><span>闯过关数</span><strong>${passed}</strong></div>${rows([['本次总用时', formatTime(snapshot.elapsed)], ['最佳纪录', formatBest('endless')]])}`,
               [['从第 1 关再来', 'filled', () => { closeModal(); mount(newState('endless')); }]]);
           } else {
             openModal(won ? '🍉' : '📦', won ? '全部抓完!' : 'Game Over',
-              won ? `${CONFIGS[mode].label}难度通关。` : '暂存区塞满了，却凑不出三个相同的水果。',
+              won ? `${CONFIGS[mode].label}难度通关` : '暂存区塞满了，却没凑出三个相同的水果',
               `<div class="result"><span>${won ? '通关用时' : '已消除'}</span><strong>${won ? formatTime(snapshot.elapsed) : `${snapshot.cleared}/${snapshot.total}`}</strong></div>${banner}${rows([['最佳纪录', formatBest(mode)]])}`,
               [['看看棋盘', 'tonal', closeModal], ['再来一局', 'filled', () => { closeModal(); mount(newState(mode)); }]]);
           }
