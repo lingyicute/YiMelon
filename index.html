@@ -569,7 +569,7 @@
       }
       function saveGame() {
         // 竞速模式不做中途存档；结束的对局不保留。
-        if (!state || isRace() || state.over) return store(STORAGE.game, null);
+        if (!state || isRace() || state.over) return store(STORAGE.game, state?.next ?? null);
         store(STORAGE.game, state);
       }
       function isValidSave(s) {
@@ -599,6 +599,7 @@
       function started() { return state && !state.over && (state.elapsed > 0 || state.cleared > 0 || state.tray.length > 0); }
       function hasProgress() { return state && !state.over && (started() || (isEndless() && state.level > 1)); }
       function requestStart(mode) {
+        if (state.next) return; // 下一关交接中
         const go = () => { closeModal(); mount(newState(mode)); };
         if (!hasProgress()) return go();
         openModal('🤔', '放弃当前对局？',
@@ -836,6 +837,8 @@
         let isRecord = false;
         // 无尽模式的纪录在每次过关时提交；失败不改变已通过的关数。
         if (mode === 'race' || won) isRecord = submitRecord();
+        // 立即备好下一关，刷新页面也能接着玩。
+        if (mode === 'endless' && won) state.next = newState(mode, state.level + 1, state.elapsed);
         const banner = isRecord ? `<p class="record-banner">${emojiHTML('🎉')} 新纪录!</p>` : '';
         const snapshot = { level: state.level, elapsed: state.elapsed, cleared: state.cleared, total: state.total };
 
@@ -849,8 +852,7 @@
               [['再来一局', 'filled', () => { closeModal(); mount(newState('race')); }]]);
           } else if (mode === 'endless' && won) {
             const next = snapshot.level + 1;
-            // 立即备好下一关，刷新页面也能接着玩。
-            mount(newState('endless', next, snapshot.elapsed));
+            mount(state.next);
             openModal('🍉', `第 ${snapshot.level} 关完成`, `下一关：${CONFIGS[levelDifficulty(next)].label}`,
               `<div class="result"><span>累计用时</span><strong>${formatTime(snapshot.elapsed)}</strong></div>${banner}`,
               [['进入下一关', 'filled', closeModal]]);
