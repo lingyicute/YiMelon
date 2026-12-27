@@ -978,7 +978,7 @@
         if (!prefs.sound) return;
         try {
           audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-          if (audio.state === 'suspended') audio.resume();
+          if (audio.state !== 'running') audio.resume();
           const at = audio.currentTime + delay;
           const osc = audio.createOscillator(), gain = audio.createGain();
           osc.type = type;
