@@ -1070,6 +1070,11 @@
         } else lastTick = performance.now();
       });
       window.addEventListener('pagehide', saveGame);
+      window.addEventListener('storage', e => {
+        if (e.key !== STORAGE.best && e.key !== null) return;
+        best = load(STORAGE.best) || {};
+        if (state) renderAll();
+      });
       window.addEventListener('resize', () => { if (state) layoutTray(); });
 
       /* ---------- 启动 ---------- */
