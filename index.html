@@ -1049,6 +1049,7 @@
       $('clearItem').addEventListener('click', confirmClear);
       document.addEventListener('pointerdown', e => { if (!e.target.closest('.popover-wrap')) closePopovers(); });
       document.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && e.repeat) return e.preventDefault();
         if (e.key === 'Escape') { closePopovers(); closeModal(); return; }
         if (e.key === 'Tab' && !els.modalLayer.hidden) {
           const list = [...els.modal.querySelectorAll('button')], edge = e.shiftKey ? list[0] : list.at(-1);
