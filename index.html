@@ -648,28 +648,26 @@
         els.tray.replaceChildren(...Array.from({ length: slots }, () => Object.assign(document.createElement('div'), { className: 'slot' })));
         layoutTray();
       }
-      function placeInSlot(node, index) {
-        const slot = els.tray.children[index];
-        if (!slot) return;
-        Object.assign(node.style, {
-          left: `${slot.offsetLeft}px`, top: `${slot.offsetTop}px`,
-          width: `${slot.offsetWidth}px`, height: `${slot.offsetHeight}px`,
-          fontSize: `${slot.offsetWidth * .76}px`
-        });
-      }
       function layoutTray() {
+        // 先取完全部位置再改动，避免多次重排。
+        const boxes = state.tray.map((_, i) => {
+          const slot = els.tray.children[i];
+          return { left: slot.offsetLeft, top: slot.offsetTop, width: slot.offsetWidth, height: slot.offsetHeight };
+        });
         state.tray.forEach((item, i) => {
           let node = trayEls.get(item.id);
-          if (!node) {
+          const fresh = !node;
+          if (fresh) {
             node = document.createElement('div');
             node.className = 'tray-item';
             node.append(emoji(FRUITS[item.t][0]));
             node.setAttribute('role', 'img');
             node.setAttribute('aria-label', FRUITS[item.t][1]);
             trayEls.set(item.id, node);
-            placeInSlot(node, i);
-            els.tray.append(node);
-          } else placeInSlot(node, i);
+          }
+          const { left, top, width, height } = boxes[i];
+          Object.assign(node.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, fontSize: `${width * .76}px` });
+          if (fresh) els.tray.append(node);
         });
       }
       function renderTimer() {
