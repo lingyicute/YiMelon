@@ -899,7 +899,8 @@
       function openModal(icon, title, lead, body, actions) {
         tick();
         closePopovers();
-        if (els.modalLayer.hidden) lastFocus = document.activeElement;
+        // 从菜单打开时，记下菜单的开关。
+        if (els.modalLayer.hidden) lastFocus = document.activeElement.closest('.popover')?.previousElementSibling ?? document.activeElement;
         els.modal.innerHTML = `<div class="modal-icon" aria-hidden="true">${emojiHTML(icon)}</div><h2 id="modalTitle">${title}</h2><p class="modal-lead">${lead}</p>${body}<div class="modal-actions"></div>`;
         const bar = els.modal.querySelector('.modal-actions');
         for (const [label, style, action] of actions) {
