@@ -818,6 +818,8 @@
         const [fruit] = state.tray.splice(at, 1);
         state.fruits.push(fruit);
         state.last = null;
+        // 飞行时间相同：最后一个飞行中的水果就是被撤销的。
+        [...document.querySelectorAll('.flyer')].at(-1)?.remove();
         trayEls.get(fruit.id)?.remove();
         trayEls.delete(fruit.id);
         els.pile.append(makeFruit(fruit));
